@@ -2083,8 +2083,10 @@ function generarTablaRankingSegura(data, tbody) {
     // Columna fusionada: cadena evolutiva + ícono del propio digimon
     const tdDigimon = document.createElement("td");
     tdDigimon.style.textAlign = "center";
+    // Para entradas expandidas, usar nombreBase para los iconos
+    const nombreParaIcono = item.nombreBase || item.nombre;
     if (item.lineaRaw) {
-      tdDigimon.innerHTML = renderLineaEvolutivaIconos(item.nombre, item.lineaRaw);
+      tdDigimon.innerHTML = renderLineaEvolutivaIconos(nombreParaIcono, item.lineaRaw);
     } else {
       // Para entradas expandidas, usar nombreBase e iconEstilo
       const iconEstilo = item.estiloData?.Icon || null;
@@ -3177,45 +3179,110 @@ function generarRanking() {
           const lineasExpandidas = expandirLineaConEstilos(lineaEvolutiva);
 
           lineasExpandidas.forEach(({ lineaEvolutiva: linea, estilosMap }) => {
-            // Usar función que soporta estilos
-            const statsHeredados = calcularStatsConHerenciaYEstilos(nombre, linea, estilosMap);
+            // Verificar si el propio Digimon tiene estilos con stats diferentes
+            const estilosDelDigimon = fullDigimonReqDict[nombre]?.Estilos;
+            const tieneEstilosPropios = estilosDelDigimon && typeof estilosDelDigimon === 'object' &&
+              Object.values(estilosDelDigimon).some(e => e && e['Stat Base']);
 
-            if (!statsHeredados) return;
+            // Calcular stats heredados de predecesores (sin incluir base del digimon actual)
+            let heredadoTotal = { atk: 0, def: 0, hp: 0, vel: 0 };
+            const nivelDigimon = digimonReqDict[nombre]?.Nivel || 0;
 
-            const stats = statsHeredados;
+            linea.forEach(predecesor => {
+              const nivelPredecesor = digimonReqDict[predecesor]?.Nivel || 0;
+              if (nivelPredecesor >= nivelDigimon) return; // Skip slides
 
-            // Crear clave única incluyendo estilos para evitar duplicados
-            const estilosSufijo = Object.entries(estilosMap)
-              .filter(([_, estilo]) => estilo !== 'Default')
-              .map(([predecesor, estilo]) => `${predecesor}:${estilo}`)
-              .join('|');
-            const claveUnicaConEstilos = estilosSufijo ? `${claveStats}|${estilosSufijo}` : claveStats;
-
-            // Formatear línea evolutiva con estilos
-            const lineaEvo = formatearLineaEvolutivaConEstilos(nombre, linea, estilosMap);
-
-            // Calcular digipuntos
-            const digipuntos = parseFloat((((stats.hp / 10) + stats.atk + stats.def + stats.vel) / 10).toFixed(1));
-
-            // Obtener evolución anterior (un nivel atrás)
-            const evolucionAnterior = obtenerEvolucionAnterior(nombre, linea);
-
-            datosActuales.push({
-              nombre,
-              lineaEvolutiva: lineaEvo,
-              lineaRaw: linea,
-              estilosMap: estilosMap, // Guardar mapa de estilos para referencia
-              evolucionAnterior: evolucionAnterior,
-              todasLasEvolucionesAnteriores: linea.filter(d => d !== nombre), // Toda la línea excepto el digimon actual
-              atributo: digimonReqDict[nombre]?.Atributo || "-",
-              tipo: digimonReqDict[nombre]?.Tipo || "-",
-              atk: stats.atk,
-              def: stats.def,
-              hp: stats.hp,
-              vel: stats.vel,
-              digipuntos: digipuntos,
-              clasificacion: obtenerClasificacion(nivelSeleccionado, nombre)
+              if (SCUMON_FAMILY.has(predecesor)) {
+                const childEnLinea = linea.find(d => digimonReqDict[d]?.Nivel === 3);
+                const babyIIEnLinea = linea.find(d => digimonReqDict[d]?.Nivel === 2);
+                const babyIEnLinea = linea.find(d => digimonReqDict[d]?.Nivel === 1);
+                if (childEnLinea) {
+                  const scumonStats = computeScumonFamilyStats(predecesor, childEnLinea, babyIIEnLinea, babyIEnLinea);
+                  if (scumonStats) {
+                    heredadoTotal.atk += Math.round(scumonStats.ATK * 0.4);
+                    heredadoTotal.def += Math.round(scumonStats.DEF * 0.4);
+                    heredadoTotal.hp += Math.round(scumonStats.HP * 0.4);
+                    heredadoTotal.vel += Math.round(scumonStats.Vel * 0.4);
+                  }
+                }
+              } else {
+                const estiloDelPredecesor = estilosMap[predecesor] || null;
+                const statsPredecesor = getStatsConEstilo(predecesor, estiloDelPredecesor);
+                if (statsPredecesor && statsPredecesor.ATK !== undefined) {
+                  heredadoTotal.atk += Math.round(statsPredecesor.ATK * 0.4);
+                  heredadoTotal.def += Math.round(statsPredecesor.DEF * 0.4);
+                  heredadoTotal.hp += Math.round(statsPredecesor.HP * 0.4);
+                  heredadoTotal.vel += Math.round(statsPredecesor.Vel * 0.4);
+                }
+              }
             });
+
+            // Si tiene estilos propios, expandir cada estilo como entrada separada
+            if (tieneEstilosPropios) {
+              Object.entries(estilosDelDigimon).forEach(([estiloNombre, estiloData]) => {
+                const esDefault = estiloNombre === 'Default' || !estiloData || Object.keys(estiloData).length === 0;
+                const statsBase = digimonstattier[nombre];
+                const statBaseEstilo = esDefault ? statsBase : (estiloData['Stat Base'] || statsBase);
+
+                const stats = {
+                  atk: (statBaseEstilo.ATK || 0) + heredadoTotal.atk,
+                  def: (statBaseEstilo.DEF || 0) + heredadoTotal.def,
+                  hp: (statBaseEstilo.HP || 0) + heredadoTotal.hp,
+                  vel: (statBaseEstilo.Vel || 0) + heredadoTotal.vel
+                };
+
+                const digipuntos = parseFloat((((stats.hp / 10) + stats.atk + stats.def + stats.vel) / 10).toFixed(1));
+                const evolucionAnterior = obtenerEvolucionAnterior(nombre, linea);
+                const lineaEvo = formatearLineaEvolutivaConEstilos(nombre, linea, estilosMap);
+                const nombreDisplay = esDefault ? nombre : `${nombre} (${estiloNombre})`;
+
+                datosActuales.push({
+                  nombre: nombreDisplay,
+                  nombreBase: nombre,
+                  estiloNombre: estiloNombre,
+                  estiloData: estiloData,
+                  lineaEvolutiva: lineaEvo,
+                  lineaRaw: linea,
+                  estilosMap: estilosMap,
+                  evolucionAnterior: evolucionAnterior,
+                  todasLasEvolucionesAnteriores: linea.filter(d => d !== nombre),
+                  atributo: digimonReqDict[nombre]?.Atributo || "-",
+                  tipo: digimonReqDict[nombre]?.Tipo || "-",
+                  atk: stats.atk,
+                  def: stats.def,
+                  hp: stats.hp,
+                  vel: stats.vel,
+                  digipuntos: digipuntos,
+                  clasificacion: computeClasificacion(nombre, digimonReqDict[nombre]?.Nivel, stats)
+                });
+              });
+            } else {
+              // Sin estilos propios - usar función original
+              const statsHeredados = calcularStatsConHerenciaYEstilos(nombre, linea, estilosMap);
+              if (!statsHeredados) return;
+
+              const stats = statsHeredados;
+              const digipuntos = parseFloat((((stats.hp / 10) + stats.atk + stats.def + stats.vel) / 10).toFixed(1));
+              const evolucionAnterior = obtenerEvolucionAnterior(nombre, linea);
+              const lineaEvo = formatearLineaEvolutivaConEstilos(nombre, linea, estilosMap);
+
+              datosActuales.push({
+                nombre,
+                lineaEvolutiva: lineaEvo,
+                lineaRaw: linea,
+                estilosMap: estilosMap,
+                evolucionAnterior: evolucionAnterior,
+                todasLasEvolucionesAnteriores: linea.filter(d => d !== nombre),
+                atributo: digimonReqDict[nombre]?.Atributo || "-",
+                tipo: digimonReqDict[nombre]?.Tipo || "-",
+                atk: stats.atk,
+                def: stats.def,
+                hp: stats.hp,
+                vel: stats.vel,
+                digipuntos: digipuntos,
+                clasificacion: obtenerClasificacion(nivelSeleccionado, nombre)
+              });
+            }
           });
         });
       } else {
@@ -3940,7 +4007,7 @@ function htmlTarjeta(fila, rank, maxs) {
 
   const estiloHtml = estilos ? `<div class="dc-variant">${t.estilo} ${esc(estiloNombre)}${estilo?.Probabilidad ? ` <span class="dc-prob">· ${t.prob} ${esc(estilo.Probabilidad)}</span>` : ''}</div>` : '';
   const lineaTxt = linea ? `<div class="dc-linea-txt" title="${esc(linea)}">${esc(linea)}</div>` : '';
-  const lineaHtml = item.lineaRaw ? `<div class="dc-line">${renderLineaEvolutivaIconos(nombre, item.lineaRaw)}</div>` : '';
+  const lineaHtml = item.lineaRaw ? `<div class="dc-line">${renderLineaEvolutivaIconos(nombreParaIcono, item.lineaRaw)}</div>` : '';
 
   return `<div class="dcard${estilos ? ' con-estilos' : ''}" style="--tier:${tierColor}">
     <span class="dc-rank${rank <= 3 ? ' top' : ''}">#${rank}</span>

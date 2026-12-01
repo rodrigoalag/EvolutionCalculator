@@ -654,6 +654,23 @@ const pvpTopDB = {
       { nickname: "Sebastianarm", discord: "Sebastian",    ultimoDigimon: "KaratsukiNumemon",  puntaje: 3772, puesto: 9  },
       { nickname: "Omegaarg",     discord: "Omegaarg",     ultimoDigimon: "AeroVDramonBlack",  puntaje: 3718, puesto: 10 }
     ]
+  },
+  "2026-11-T1": {
+    label: "Temporada 34",
+    fechaInicio: "16 Noviembre 2026",
+    fechaFin: "30 Noviembre 2026",
+    jugadores: [
+      { nickname: "Braian",          discord: "Braian",          ultimoDigimon: "AeroVDramon",         puntaje: 5820, puesto: 1  },
+      { nickname: "Ancientdrago",    discord: "Ancientdrago",    ultimoDigimon: "DexDoruguremon",      puntaje: 5348, puesto: 2  },
+      { nickname: "Amadeo",          discord: "Amadeo",          ultimoDigimon: "Tyranomon",           puntaje: 5005, puesto: 3  },
+      { nickname: "Adrian2005",      discord: "Adrian2005",      ultimoDigimon: "Numemon",             puntaje: 4180, puesto: 4  },
+      { nickname: "Sithhus",         discord: "Sithhus",         ultimoDigimon: "Numemon",             puntaje: 4085, puesto: 5  },
+      { nickname: "Alazar",          discord: "Alazar",          ultimoDigimon: "Insekimon High Tier", puntaje: 4017, puesto: 6  },
+      { nickname: "Theidiotwithlag", discord: "Theidiotwithlag", ultimoDigimon: "Devitamamon",         puntaje: 3742, puesto: 7  },
+      { nickname: "Deuz1987",        discord: "Deuz1987",        ultimoDigimon: "Mugendramon",         puntaje: 3526, puesto: 8  },
+      { nickname: "Jaaz",            discord: "Jaaz",            ultimoDigimon: "Grademon",            puntaje: 3446, puesto: 9  },
+      { nickname: "Redsengoku",      discord: "Redsengoku",      ultimoDigimon: "DexDorugamon",        puntaje: 3426, puesto: 10 }
+    ]
   }
 };
 

@@ -1935,6 +1935,14 @@ function _evalPath(path, inputValues) {
         porCampo.set(normK, fp);
       }
     }
+
+  } else if (modo === "SinRequisitos") {
+    // Requisitos desconocidos - no suma ni resta puntos, solo muestra nota
+    pts = 0;
+    // La nota se guarda para mostrar después
+    if (path.Nota) {
+      porCampo.set("_nota", path.Nota);
+    }
   }
 
   return { puntaje: pts, campos, porCampo: porCampo.size ? porCampo : null };
@@ -3250,11 +3258,18 @@ else if (field === "Comida") {
       console.log(`⚠️ ${name} - Penalización por muerte inducida: -10 puntos`);
     }
 
+    // Verificar si hay una nota de requisitos desconocidos
+    const estadoCondicionado = condicionadoState.get(name);
+    const notaRequisitos = estadoCondicionado?.porCampo?.get("_nota");
+    const nombreConNota = notaRequisitos
+      ? `${name}<br><small style="color:#ff9800;font-weight:normal;">${notaRequisitos}</small>`
+      : name;
+
     // Completar fila simple (solo puntaje)
-    filaSimple += `<td><strong>${puntaje}</strong></td></tr>`;
+    filaSimple = `<tr><td>${nombreConNota}</td><td>${etapa}</td><td><strong>${puntaje}</strong></td></tr>`;
 
     // Completar fila completa (puntaje + todas las celdas de detalles)
-    filaCompleta += `<td><strong>${puntaje}</strong></td>` + celdas.join("") + "</tr>";
+    filaCompleta = `<tr><td>${nombreConNota}</td><td>${etapa}</td><td><strong>${puntaje}</strong></td>` + celdas.join("") + "</tr>";
 
     puntajes.push({ name, puntaje, filaSimple, filaCompleta, etapa });
   });

@@ -933,11 +933,14 @@ const fullDigimonReqDict = {
     "categorias": {
       "Etemon, WaruMonzaemon, Monzaemon, ExTyranomon": {
         "Requisitos Obligatorios": ["Program"]
-      }
-/*      ,"DexDorugamon, Bakemon LT, Bakemon MT, Soulmon MT, Soulmon LT, Raremon": {
+      },
+      "Bakemon LT, Bakemon MT, Soulmon LT, Soulmon MT": {
         "Quota/Key Points": ["Peso", "Error Maximo", "% Entrenamiento"],
         "Requisitos Obligatorios": ["WinRate", "Combates Minimos", "Program"]
-      }*/
+      },
+      "DexDorugamon, Raremon": {
+        "Nota": "⚠️ Requisitos desconocidos, en investigación"
+      }
     },
     "Requisitos": {
       "Peso": 20, "Error Maximo": 1, "% Entrenamiento": 80, "WinRate": 60, "Combates Minimos": 25, "Program": "Puppet",
@@ -947,12 +950,16 @@ const fullDigimonReqDict = {
           "modo": "PuntajeIndividual",
           "Obligatorios": { "Program": "Death" },
           "Puntos": {}
-        }
-/*        ,"DexDorugamon, Bakemon LT, Bakemon MT, Soulmon MT, Soulmon LT, Raremon": {
+        },
+        "Bakemon LT, Bakemon MT, Soulmon LT, Soulmon MT": {
           "modo": "PuntajeIndividual",
           "Obligatorios": { "WinRate": 60, "Combates Minimos": 25, "Program": "Puppet" },
           "Puntos": { "Peso": 20, "Error Maximo": 3, "% Entrenamiento": 80 }
-        }*/
+        },
+        "DexDorugamon, Raremon": {
+          "modo": "SinRequisitos",
+          "Nota": "⚠️ Requisitos desconocidos, en investigación"
+        }
       }
     },
     "Stat Base": { "ATK": 146, "DEF": 77, "HP": 3000, "Vel": 77 },

@@ -3629,6 +3629,14 @@ if (!tieneRequisitosOrigen && !specialDigimonConfig[nombre] && datosOriginales?.
       tieneRequisitosOrigen[pathName] = { gruposColumnas: _gruposColumnas, valores: _valores };
       return;
     }
+    // Modo SinRequisitos: mostrar como "NoClaro" con la nota
+    if (pathData.modo === 'SinRequisitos') {
+      tieneRequisitosOrigen[pathName] = {
+        esNoClaro: true,
+        mensaje: pathData.Nota || "⚠️ Requisitos desconocidos, en investigación"
+      };
+      return;
+    }
     const pathModo = pathData["Death Evo"] ? "BloqueTotal" : (pathData.modo || "BloqueTotal");
     let _gruposColumnas;
     const _valores = { 'Peso': formatearPeso(_peso) };

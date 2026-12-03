@@ -1834,9 +1834,9 @@
 
     <!-- Meta: Atributo, Tipo, Tama -->
     <div class="detail-meta">
-      <span>Atributo <span id="info-attr"></span></span>
-      <span>Tipo <span id="info-type"></span></span>
-      <span>Tama <span id="info-tama"></span></span>
+      <span><span id="label-attr">Atributo</span> <span id="info-attr"></span></span>
+      <span><span id="label-type">Tipo</span> <span id="info-type"></span></span>
+      <span><span id="label-tama">Tama</span> <span id="info-tama"></span></span>
     </div>
 
     <!-- Selector especial para Scumon/variantes -->
@@ -1880,15 +1880,15 @@
         <span class="stat-value" id="stat-digipuntos">-</span>
       </div>
       <div class="stat-card">
-        <span class="stat-label">Clasificación</span>
+        <span class="stat-label" id="label-clasificacion">Clasificación</span>
         <span class="stat-value" id="stat-clasificacion">-</span>
       </div>
     </div>
 
     <!-- Tabs de navegación (Evolución y Requisitos) -->
     <div class="detail-tabs">
-      <button class="detail-tab active" data-tab="evolucion" onclick="switchTab('evolucion')">Evolución</button>
-      <button class="detail-tab" data-tab="requisitos" onclick="switchTab('requisitos')">Requisitos</button>
+      <button class="detail-tab active" data-tab="evolucion" onclick="switchTab('evolucion')" id="tab-btn-evolucion">Evolución</button>
+      <button class="detail-tab" data-tab="requisitos" onclick="switchTab('requisitos')" id="tab-btn-requisitos">Requisitos</button>
     </div>
 
     <!-- Tab: Evolución (chips de evolución) -->
@@ -2212,7 +2212,35 @@ const uiTranslations = {
     herramientas: "Herramientas",
     linksExternos: "Links Externos",
     creditos: "Créditos",
-    variantes: "Variantes"
+    variantes: "Variantes",
+    atributo: "Atributo",
+    tipo: "Tipo",
+    tama: "Tama",
+    clasificacion: "Clasificación",
+    evolucion: "Evolución",
+    requisitos: "Requisitos",
+    requisitosDesconocidos: "⚠️ Requisitos desconocidos, en investigación",
+    fieldLabels: {
+      'Peso': 'Peso',
+      'Error Maximo': 'Error Máximo',
+      '% Entrenamiento': '% Entrenamiento',
+      'EntrenamientoHecho': 'Entrenamiento Hecho',
+      'Stat Superior': 'Stat Superior',
+      'WinRate': 'WinRate',
+      'Combates Minimos': 'Combates Mín.',
+      'Vinculo Minimo alcanzado': 'Vínculo Máx. Alcanzado',
+      'Victorias': 'Victorias',
+      'Driver Equipado': 'Driver Equipado',
+      'Digimon Bonus': 'Digimon Bonus',
+      'Program': 'Program',
+      'Comida': 'Comida/Item',
+      'Xross': 'Xross',
+      'Vinculo al momento de evolucionar': 'Vínculo al Evolucionar',
+      'Alcanzo vinculo negativo?': '¿Vínculo Negativo?',
+      'Alcanzó -50 de vinculo?': '¿Alcanzó -50 de vínculo?',
+      'Errores Minimos': 'Errores Mín.',
+      'Victorias Minimas': 'Victorias Mín.'
+    }
   },
   en: {
     searchPlaceholder: "🔍 Search Digimon...",
@@ -2227,7 +2255,35 @@ const uiTranslations = {
     herramientas: "Tools",
     linksExternos: "External Links",
     creditos: "Credits",
-    variantes: "Variants"
+    variantes: "Variants",
+    atributo: "Attribute",
+    tipo: "Type",
+    tama: "Tama",
+    clasificacion: "Classification",
+    evolucion: "Evolution",
+    requisitos: "Requirements",
+    requisitosDesconocidos: "⚠️ Unknown requirements, under investigation",
+    fieldLabels: {
+      'Peso': 'Weight',
+      'Error Maximo': 'Max Errors',
+      '% Entrenamiento': '% Training',
+      'EntrenamientoHecho': 'Training Done',
+      'Stat Superior': 'Superior Stat',
+      'WinRate': 'WinRate',
+      'Combates Minimos': 'Min. Battles',
+      'Vinculo Minimo alcanzado': 'Max Bond Reached',
+      'Victorias': 'Wins',
+      'Driver Equipado': 'Equipped Driver',
+      'Digimon Bonus': 'Bonus Digimon',
+      'Program': 'Program',
+      'Comida': 'Food/Item',
+      'Xross': 'Xross',
+      'Vinculo al momento de evolucionar': 'Bond at Evolution',
+      'Alcanzo vinculo negativo?': 'Negative Bond?',
+      'Alcanzó -50 de vinculo?': 'Reached -50 Bond?',
+      'Errores Minimos': 'Min. Errors',
+      'Victorias Minimas': 'Min. Wins'
+    }
   }
 };
 
@@ -2267,6 +2323,12 @@ function changeLanguage() {
   if (lastShowInfoArgs) showInfo(...lastShowInfoArgs);
 }
 
+/** Obtiene el label traducido de un campo de requisitos. */
+function getFieldLabel(campo) {
+  const labels = uiTranslations[currentLanguage]?.fieldLabels || {};
+  return labels[campo] || campo;
+}
+
 /** Actualiza todos los textos de la interfaz al idioma actualmente seleccionado. */
 function updateUITexts() {
   const t = uiTranslations[currentLanguage];
@@ -2280,6 +2342,28 @@ function updateUITexts() {
   if (placeholder) {
     placeholder.innerHTML = `<p>${t.panelPlaceholderIcon}</p><p>${t.panelPlaceholder.replace('\n', '<br>')}</p>`;
   }
+
+  // Meta labels (Atributo, Tipo, Tama)
+  const labelAttr = document.getElementById('label-attr');
+  if (labelAttr) labelAttr.textContent = t.atributo;
+  const labelType = document.getElementById('label-type');
+  if (labelType) labelType.textContent = t.tipo;
+  const labelTama = document.getElementById('label-tama');
+  if (labelTama) labelTama.textContent = t.tama;
+
+  // Clasificación label
+  const labelClasif = document.getElementById('label-clasificacion');
+  if (labelClasif) labelClasif.textContent = t.clasificacion;
+
+  // Tabs
+  const tabEvol = document.getElementById('tab-btn-evolucion');
+  if (tabEvol) tabEvol.textContent = t.evolucion;
+  const tabReqs = document.getElementById('tab-btn-requisitos');
+  if (tabReqs) tabReqs.textContent = t.requisitos;
+
+  // Variantes label
+  const variantesLabel = document.getElementById('variantes-label-text');
+  if (variantesLabel) variantesLabel.textContent = t.variantes;
 
   // Títulos de secciones de evolución (preservar el span de conteo)
   const fromTitle = document.querySelector('#section-from h4');
@@ -3713,50 +3797,6 @@ function showInfo(data, evolutions, preEvolutions) {
   /** Traduce una categoría de requisitos al idioma actualmente seleccionado. */
   const translateCategory = (cat) => categoryTranslationsMap[currentLanguage]?.[cat] ?? cat;
 
-  // Etiquetas legibles para campos
-  const fieldLabels = {
-    'ID': 'ID',
-    'Peso': 'Peso',
-    'Error Maximo': 'Error Máximo',
-    '% Entrenamiento': '% Entrenamiento',
-    'EntrenamientoHecho': 'Entrenamiento Hecho',
-    'Stat Superior': 'Stat Superior',
-    'Stat Superior 2': 'Stat Superior 2',
-    'Bonus Stat Superior': 'Bonus Stat',
-    'WinRate': 'WinRate',
-    'Bonus WinRate': 'Bonus WinRate',
-    'Bonus Batallas': 'Bonus Batallas',
-    'Bonus Errores': 'Bonus Errores',
-    'Bonus Comida': 'Bonus Comida',
-    'Bonus Vinculo': 'Bonus Vínculo',
-    'Bonus Victorias': 'Bonus Victorias',
-    'Bonus Vinculo Alcanzado': 'Bonus Vínculo',
-    'Combates Minimos': 'Combates Mín.',
-    'Vinculo Minimo alcanzado': 'Vínculo Máx. Alcanzado',
-    'Victorias': 'Victorias',
-    'Driver Equipado': 'Driver Equipado',
-    'Digimon Bonus': 'Digimon Bonus',
-    'Program': 'Program',
-    '2Ciclos': 'Anteriores 2 Gens. con Perfect / Haber Conseguido a Agumon 06',
-    'Nickname': 'Nickname',
-    'Comida': 'Comida/Item',
-    'Xross': 'Xross',
-    'Hora': 'Hora',
-    'Tienes registrado a DexDorugamon y Dorugamon?': '¿Registrado DexDoruga/Doruga?',
-    'Tienes registrado a DexDoruguremon y Doruguremon?': '¿Registrado DexDorugure/Dorugure?',
-    'Vinculo al momento de evolucionar': 'Vínculo al Evolucionar',
-    'Bonus Vinculo al momento de evolucionar': 'Bonus Vínculo',
-    'Menos de 15 entrenamientos?': '< 15 Entrenamientos?',
-    'Alcanzo vinculo negativo?': '¿Vínculo Negativo?',
-    'Alcanzó -50 de vinculo?': '¿Alcanzó -50 de vínculo?',
-    'Errores Minimos': 'Errores Mín.',
-    'Victorias Minimas': 'Victorias Mín.',
-    'Bonus Digimon': 'Bonus Digimon',
-    'Muerte inducida sin Carne X o Program (30% de salir)': 'Muerte inducida (30%)',
-    'Program / Comida (Asegura evolucion)': 'Program / Comida',
-    'Program o Comida': 'Program o Comida'
-  };
-
   let reqHTML = '';
 
   // Verificar si tiene variantes completas (como Clockmon)
@@ -3791,7 +3831,7 @@ function showInfo(data, evolutions, preEvolutions) {
           return;
         }
 
-        const label = fieldLabels[campo] || campo;
+        const label = getFieldLabel(campo);
         let valorHTML;
 
         if (campo === 'Program') {
@@ -3852,6 +3892,15 @@ function showInfo(data, evolutions, preEvolutions) {
       let _hasPuntajeIndividual = false;
 
       _paths.forEach(([pathName, pathData]) => {
+        // Handle SinRequisitos mode (unknown requirements)
+        if (pathData.modo === 'SinRequisitos') {
+          const tReq = uiTranslations[currentLanguage];
+          _preEvos[pathName] = {
+            '_nota': tReq.requisitosDesconocidos,
+            '_categorias': { [tReq.requisitosDesconocidos]: [] }
+          };
+          return;
+        }
         // Handle PuntajeIndividual mode (natural evo without driver)
         if (pathData.modo === 'PuntajeIndividual') {
           _hasPuntajeIndividual = true;
@@ -4111,7 +4160,7 @@ function showInfo(data, evolutions, preEvolutions) {
 
       /** Genera el HTML de una fila de campo dentro del acordeón */
       function renderFieldRow(campo) {
-        const label = fieldLabels[campo] || campo;
+        const label = getFieldLabel(campo);
         const rawValor = valores[campo];
         let valorHTML;
         if (rawValor === undefined || rawValor === null || rawValor === '-') {
@@ -4132,7 +4181,12 @@ function showInfo(data, evolutions, preEvolutions) {
         </div>`;
       }
 
-      if (perCategorias) {
+      // Si tiene nota de requisitos desconocidos, mostrar solo la nota
+      if (valores._nota) {
+        cardHTML += `<div class="req-field full-width" style="border-left-color: #ff9800;">
+          <span class="req-field-value" style="color: #ff9800;">${valores._nota}</span>
+        </div>`;
+      } else if (perCategorias) {
         Object.entries(perCategorias).forEach(([catName, catCampos]) => {
           if (!catCampos || catCampos.length === 0) return;
           catCampos.forEach(campo => { cardHTML += renderFieldRow(campo); });
@@ -4192,7 +4246,7 @@ function showInfo(data, evolutions, preEvolutions) {
             (nivel === 4 || nivel === 5) && reqData.Clasificacion?.nombre === 'High Tier') {
           value = 0;
         }
-        const label = fieldLabels[field] || field;
+        const label = getFieldLabel(field);
         const isFullWidth = field === 'Digimon Bonus' || field.includes('requisitos');
         const fullWidthClass = isFullWidth ? ' full-width' : '';
 
@@ -4303,7 +4357,7 @@ function showInfo(data, evolutions, preEvolutions) {
         const value = reqData[field];
         const formattedValue = formatValue(field, value);
         if (formattedValue !== null) {
-          const label = fieldLabels[field] || field;
+          const label = getFieldLabel(field);
           const isFullWidth = field === 'Digimon Bonus';
           const fullWidthClass = isFullWidth ? ' full-width' : '';
           const puntaje = getPuntaje(category, field, nivel);

@@ -665,7 +665,7 @@ function calcularWinRate(datosActuales) {
   const victorias = parseFloat(datosActuales["Victorias"]);
   const batallas  = parseFloat(datosActuales["Combates Minimos"]);
   if (!batallas || isNaN(victorias)) return { texto: "" };
-  const wr = Math.ceil(victorias / batallas * 100);
+  const wr = Math.round(victorias / batallas * 100);
   return { texto: `${wr}%` };
 }
 

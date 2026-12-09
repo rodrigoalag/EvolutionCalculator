@@ -1075,7 +1075,7 @@ const fullDigimonReqDict = {
         "Chackmon": { "modo": "PuntajeIndividual", "Obligatorios": { "WinRate": 70, "Combates Minimos": 25, "Xross": "-" }, "Puntos": { "Peso": 30, "% Entrenamiento": 80, "Error Maximo": 2 } }
       }
     },
-    "Stat Base": { "ATK": 160, "DEF": 160, "HP": 2100, "Vel": 120 },
+    "Stat Base": { "ATK": 190, "DEF": 150, "HP": 2300, "Vel": 80 },
     "isProgramEvo": false,
     "Evoluciones": { "Evoluciona": ["Daipenmon", "Burpmon"], "Viene": ["Icemon", "Yukidarumon", "Polarbearmon", "Chackmon"] }
   },

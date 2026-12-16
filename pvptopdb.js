@@ -671,6 +671,23 @@ const pvpTopDB = {
       { nickname: "Jaaz",            discord: "Jaaz",            ultimoDigimon: "Grademon",            puntaje: 3446, puesto: 9  },
       { nickname: "Redsengoku",      discord: "Redsengoku",      ultimoDigimon: "DexDorugamon",        puntaje: 3426, puesto: 10 }
     ]
+  },
+  "2026-12-T0": {
+    label: "Temporada 35",
+    fechaInicio: "1 Diciembre 2026",
+    fechaFin: "15 Diciembre 2026",
+    jugadores: [
+      { nickname: "Braian",          discord: "Braian",          ultimoDigimon: "BlitzGreymon",        puntaje: 6405, puesto: 1  },
+      { nickname: "Megumi",          discord: "Megumi",          ultimoDigimon: "Labramon",            puntaje: 6038, puesto: 2  },
+      { nickname: "Mijumaru",        discord: "Mijumaru",        ultimoDigimon: "Lilithmon",           puntaje: 5279, puesto: 3  },
+      { nickname: "Strongest loser", discord: "Strongest loser", ultimoDigimon: "Devitamamon",         puntaje: 4385, puesto: 4  },
+      { nickname: "Maxpowerx5",      discord: "Maxpowerx5",      ultimoDigimon: "V-Dramon",            puntaje: 4291, puesto: 5  },
+      { nickname: "Eikki",           discord: "Eikki",           ultimoDigimon: "Mamemon",             puntaje: 3736, puesto: 6  },
+      { nickname: "Rodrigo",         discord: "Rodrigo",         ultimoDigimon: "Black King Numemon",  puntaje: 3722, puesto: 7  },
+      { nickname: "Mrvago",          discord: "Mrvago",          ultimoDigimon: "GigaWaruMonzaemon",   puntaje: 3653, puesto: 8  },
+      { nickname: "Sithhus",         discord: "Sithhus",         ultimoDigimon: "ExTyranomon",         puntaje: 3621, puesto: 9  },
+      { nickname: "Youngel",         discord: "Youngel",         ultimoDigimon: "Grademon",            puntaje: 3528, puesto: 10 }
+    ]
   }
 };
 

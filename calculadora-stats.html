@@ -2462,18 +2462,30 @@ function calcularStatsHeredados() {
 
     // Solo sumar si el predecesor es de un nivel INFERIOR (no slides)
     if (predData.Nivel < nivelActual) {
-      // Usar stats del estilo si está presente, sino stats base
-      let statBase;
-      if (estilo && predData.Estilos?.[estilo]?.['Stat Base']) {
-        statBase = predData.Estilos[estilo]['Stat Base'];
+      // Si el predecesor es SCUMON_FAMILY, usar computeScumonS (no tienen Stat Base)
+      if (SCUMON_FAMILY.has(baseName)) {
+        const { baseName: childName } = parseEvoValue(plannedEvolutionLine[3]);
+        const scumonS = computeScumonS(childName);
+        if (scumonS) {
+          heredado.HP  += Math.round(scumonS.HP  * 0.4);
+          heredado.ATK += Math.round(scumonS.ATK * 0.4);
+          heredado.DEF += Math.round(scumonS.DEF * 0.4);
+          heredado.Vel += Math.round(scumonS.Vel * 0.4);
+        }
       } else {
-        statBase = predData["Stat Base"] || {};
-      }
+        // Usar stats del estilo si está presente, sino stats base
+        let statBase;
+        if (estilo && predData.Estilos?.[estilo]?.['Stat Base']) {
+          statBase = predData.Estilos[estilo]['Stat Base'];
+        } else {
+          statBase = predData["Stat Base"] || {};
+        }
 
-      heredado.HP  += Math.round((statBase.HP  || 0) * 0.4);
-      heredado.ATK += Math.round((statBase.ATK || 0) * 0.4);
-      heredado.DEF += Math.round((statBase.DEF || 0) * 0.4);
-      heredado.Vel += Math.round((statBase.Vel || 0) * 0.4);
+        heredado.HP  += Math.round((statBase.HP  || 0) * 0.4);
+        heredado.ATK += Math.round((statBase.ATK || 0) * 0.4);
+        heredado.DEF += Math.round((statBase.DEF || 0) * 0.4);
+        heredado.Vel += Math.round((statBase.Vel || 0) * 0.4);
+      }
     }
   }
 
@@ -2671,7 +2683,8 @@ function updateEquivDisplay() {
 function updateInputsFromDistribution() {
   const hpBase = getHPBase();
   const heredados = calcularStatsHeredados();
-  const hpBaseTotal = hpBase + heredados.HP;
+  // Para SCUMON_FAMILY, getHPBase() ya incluye heredados de babies/child
+  const hpBaseTotal = SCUMON_FAMILY.has(currentDigimon) ? hpBase : hpBase + heredados.HP;
 
   // HP: mostrar el Entrenado calculado desde los puntos nominales
   const hpTrained = calcHPEntrenado(hpBaseTotal, currentDistribution.hpNominal);
@@ -2697,7 +2710,8 @@ function setupInputHandlers() {
     if (hpBase === 0) return;
 
     const heredados = calcularStatsHeredados();
-    const hpBaseTotal = hpBase + heredados.HP;
+    // Para SCUMON_FAMILY, getHPBase() ya incluye heredados de babies/child
+    const hpBaseTotal = SCUMON_FAMILY.has(currentDigimon) ? hpBase : hpBase + heredados.HP;
     let hpTrained = parseInt(e.target.value) || 0;
     hpTrained = Math.max(0, hpTrained);
 
@@ -2740,7 +2754,8 @@ function setupInputHandlers() {
     currentDistribution.hpNominal = hpNominal;
     const hpBase = getHPBase();
     const heredados = calcularStatsHeredados();
-    const hpBaseTotal = hpBase + heredados.HP;
+    // Para SCUMON_FAMILY, getHPBase() ya incluye heredados de babies/child
+    const hpBaseTotal = SCUMON_FAMILY.has(currentDigimon) ? hpBase : hpBase + heredados.HP;
     const hpTrained = calcHPEntrenado(hpBaseTotal, hpNominal);
     hpTrainedInput.value = hpTrained;
     updateUI();

@@ -1386,6 +1386,30 @@ const fullDigimonReqDict = {
 
 const SCUMON_FAMILY = new Set(["Scumon", "PlatinumScumon", "ScumonTyumon", "PlatinumScumonTyumon", "GreatKingScumon"]);
 
+// Banker's rounding: .5 rounds to nearest even number (76.5 → 76, 77.5 → 78)
+function roundToEven(n) {
+  const floor = Math.floor(n);
+  const decimal = n - floor;
+  if (decimal === 0.5) {
+    return floor % 2 === 0 ? floor : floor + 1;
+  }
+  return Math.round(n);
+}
+
+// Calcula S = R(Child Base × 1.34) para la familia Scumon
+function computeScumonS(childName) {
+  const childEntry = fullDigimonReqDict[childName];
+  if (!childEntry) return null;
+  const cb = childEntry["Stat Base"];
+  if (!cb) return null;
+  return {
+    HP:  Math.round(cb.HP  * 1.34),
+    ATK: Math.round(cb.ATK * 1.34),
+    DEF: Math.round(cb.DEF * 1.34),
+    Vel: Math.round(cb.Vel * 1.34)
+  };
+}
+
 function _computeTierFromStats(nivel, dp) {
   if (nivel <= 2) return { nombre: "Mid Tier", clase: "tier-mid" };
   if (nivel === 3) {
@@ -1491,12 +1515,12 @@ function computeScumonFamilyStats(digimonName, childName, babyIIName, babyIName)
 
   let stats;
   if (digimonName === "GreatKingScumon") {
-    // GKS BASE = scumonBase × 2.25
+    // GKS BASE = S × 2.25 (usar roundToEven para .5)
     const gksBase = {
-      ATK: Math.round(scumonBase.ATK * 2.25),
-      DEF: Math.round(scumonBase.DEF * 2.25),
-      HP:  Math.round(scumonBase.HP  * 2.25),
-      Vel: Math.round(scumonBase.Vel * 2.25)
+      ATK: roundToEven(scumonBase.ATK * 2.25),
+      DEF: roundToEven(scumonBase.DEF * 2.25),
+      HP:  roundToEven(scumonBase.HP  * 2.25),
+      Vel: roundToEven(scumonBase.Vel * 2.25)
     };
     // GKS heredados: 40% Baby I + 40% Baby II + 40% Child + 40% Scumon base
     const heredadoGKS = {

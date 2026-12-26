@@ -1182,19 +1182,16 @@ function calcularStatsConHerenciaYEstilos(nombreDigimon, lineaEvolutiva, estilos
       return;
     }
 
-    // Si el predecesor es SCUMON_FAMILY, usar computeScumonFamilyStats
+    // Si el predecesor es SCUMON_FAMILY, sumar solo 40% de S (NO del total)
     if (SCUMON_FAMILY.has(predecesor)) {
       const childEnLinea = lineaEvolutiva.find(d => digimonReqDict[d]?.Nivel === 3);
-      const babyIIEnLinea = lineaEvolutiva.find(d => digimonReqDict[d]?.Nivel === 2);
-      const babyIEnLinea = lineaEvolutiva.find(d => digimonReqDict[d]?.Nivel === 1);
-
       if (childEnLinea) {
-        const scumonStats = computeScumonFamilyStats(predecesor, childEnLinea, babyIIEnLinea, babyIEnLinea);
-        if (scumonStats) {
-          heredadoTotal.atk += Math.round(scumonStats.ATK * 0.4);
-          heredadoTotal.def += Math.round(scumonStats.DEF * 0.4);
-          heredadoTotal.hp += Math.round(scumonStats.HP * 0.4);
-          heredadoTotal.vel += Math.round(scumonStats.Vel * 0.4);
+        const scumonS = computeScumonS(childEnLinea);
+        if (scumonS) {
+          heredadoTotal.atk += Math.round(scumonS.ATK * 0.4);
+          heredadoTotal.def += Math.round(scumonS.DEF * 0.4);
+          heredadoTotal.hp += Math.round(scumonS.HP * 0.4);
+          heredadoTotal.vel += Math.round(scumonS.Vel * 0.4);
         }
       }
     } else {
@@ -1780,12 +1777,12 @@ function generarVariantesScumon() {
             nivel: 4
           });
 
-          // Fórmula de GreatKingScumon: Scumon BASE × 2.25
+          // Fórmula de GreatKingScumon: S × 2.25 (usar roundToEven para .5)
           const gksStatsBase = {
-            atk: Math.round(scumonStatsBase.atk * 2.25),
-            def: Math.round(scumonStatsBase.def * 2.25),
-            hp: Math.round(scumonStatsBase.hp * 2.25),
-            vel: Math.round(scumonStatsBase.vel * 2.25)
+            atk: roundToEven(scumonStatsBase.atk * 2.25),
+            def: roundToEven(scumonStatsBase.def * 2.25),
+            hp: roundToEven(scumonStatsBase.hp * 2.25),
+            vel: roundToEven(scumonStatsBase.vel * 2.25)
           };
 
           if (tipoStatsActual === 'heredados') {
@@ -3192,17 +3189,16 @@ function generarRanking() {
               const nivelPredecesor = digimonReqDict[predecesor]?.Nivel || 0;
               if (nivelPredecesor >= nivelDigimon) return; // Skip slides
 
+              // Si el predecesor es SCUMON_FAMILY, sumar solo 40% de S (NO del total)
               if (SCUMON_FAMILY.has(predecesor)) {
                 const childEnLinea = linea.find(d => digimonReqDict[d]?.Nivel === 3);
-                const babyIIEnLinea = linea.find(d => digimonReqDict[d]?.Nivel === 2);
-                const babyIEnLinea = linea.find(d => digimonReqDict[d]?.Nivel === 1);
                 if (childEnLinea) {
-                  const scumonStats = computeScumonFamilyStats(predecesor, childEnLinea, babyIIEnLinea, babyIEnLinea);
-                  if (scumonStats) {
-                    heredadoTotal.atk += Math.round(scumonStats.ATK * 0.4);
-                    heredadoTotal.def += Math.round(scumonStats.DEF * 0.4);
-                    heredadoTotal.hp += Math.round(scumonStats.HP * 0.4);
-                    heredadoTotal.vel += Math.round(scumonStats.Vel * 0.4);
+                  const scumonS = computeScumonS(childEnLinea);
+                  if (scumonS) {
+                    heredadoTotal.atk += Math.round(scumonS.ATK * 0.4);
+                    heredadoTotal.def += Math.round(scumonS.DEF * 0.4);
+                    heredadoTotal.hp += Math.round(scumonS.HP * 0.4);
+                    heredadoTotal.vel += Math.round(scumonS.Vel * 0.4);
                   }
                 }
               } else {

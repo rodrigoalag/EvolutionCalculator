@@ -264,6 +264,103 @@ a { color: #4ecdc4; }
   outline-offset: -2px;
 }
 
+/* Swipe indicator for mobile */
+.swipe-indicator {
+  display: none;
+  text-align: center;
+  color: #888;
+  font-size: 0.75rem;
+  padding: 4px 0;
+  background: rgba(0,0,0,0.3);
+  border-radius: 4px;
+  margin-bottom: 6px;
+}
+.swipe-indicator::before {
+  content: '< ';
+}
+.swipe-indicator::after {
+  content: ' >';
+}
+
+/* ===== MOBILE LAYOUT ===== */
+@media (max-width: 768px) {
+  body {
+    padding-bottom: 160px; /* Space for fixed pool */
+  }
+
+  .pool-section {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    border-radius: 12px 12px 0 0;
+    padding: 8px 10px 12px 10px;
+    background: rgba(20,20,40,0.95);
+    border-top: 1px solid rgba(78,205,196,0.3);
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.5);
+    max-height: 155px;
+  }
+
+  .pool-header {
+    margin-bottom: 4px;
+  }
+  .pool-header h2 {
+    font-size: 0.9rem;
+  }
+
+  .swipe-indicator {
+    display: block;
+  }
+
+  #pool-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 8px;
+    min-height: 80px;
+    padding-bottom: 5px;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+  }
+
+  #pool-grid .digi-icon-wrap {
+    flex-shrink: 0;
+    touch-action: pan-x; /* Allow horizontal scroll in pool */
+  }
+
+  #pool-grid .digi-icon-wrap img {
+    width: 65px;
+    height: 65px;
+  }
+
+  #pool-grid .digi-icon-wrap .digi-tooltip {
+    font-size: 0.55rem;
+    max-width: 60px;
+  }
+
+  /* Smaller tier icons on mobile */
+  .tier-drop-zone .digi-icon-wrap img {
+    width: 55px;
+    height: 55px;
+  }
+  .tier-drop-zone .digi-icon-wrap .digi-tooltip {
+    font-size: 0.5rem;
+  }
+
+  .tier-label {
+    min-width: 35px;
+    font-size: 0.9rem;
+    padding: 4px;
+  }
+
+  .tier-controls button {
+    padding: 3px 6px;
+    font-size: 0.7rem;
+  }
+}
+
 /* ===== COLOR PICKER POPUP ===== */
 .color-picker-popup {
   position: fixed; z-index: 300;
@@ -441,6 +538,7 @@ a { color: #4ecdc4; }
       <h2 id="poolTitle">Pool de Digimon</h2>
       <span class="pool-count" id="poolCount"></span>
     </div>
+    <div class="swipe-indicator" id="swipeIndicator">Desliza para ver más</div>
     <div id="pool-grid"></div>
   </div>
 
@@ -462,6 +560,7 @@ const TEXTS = {
     poolTitle:       'Pool de Digimon',
     poolAvailable:   'disponibles',
     poolInTiers:     'en tiers',
+    swipeHint:       'Desliza para ver más',
     modalTitle:      'Nueva Fila',
     modalPlaceholder:'Nombre (ej: SS, A+, OP...)',
     modalCancel:     'Cancelar',
@@ -497,6 +596,7 @@ const TEXTS = {
     poolTitle:       'Digimon Pool',
     poolAvailable:   'available',
     poolInTiers:     'in tiers',
+    swipeHint:       'Swipe to see more',
     modalTitle:      'New Row',
     modalPlaceholder:'Name (e.g. SS, A+, OP...)',
     modalCancel:     'Cancel',
@@ -535,6 +635,7 @@ function updateUI() {
 document.getElementById('clearTiersBtn').textContent   = t('clearTiersBtn');
   document.getElementById('resetAllBtn').textContent     = t('resetAllBtn');
   document.getElementById('poolTitle').textContent       = t('poolTitle');
+  document.getElementById('swipeIndicator').textContent  = t('swipeHint');
   document.getElementById('modalTitle').textContent      = t('modalTitle');
   document.getElementById('newTierLabel').placeholder    = t('modalPlaceholder');
   document.getElementById('modalCancelBtn').textContent  = t('modalCancel');
@@ -595,6 +696,8 @@ let touchDragEl = null;      // Clone element following finger
 let touchSourceEl = null;    // Original element being dragged
 let touchStartX = 0, touchStartY = 0;
 let touchMoved = false;
+let touchInPool = false;     // Track if dragging from pool
+let touchCancelled = false;  // If horizontal scroll detected in pool
 
 function handleTouchStart(e, name, inPool) {
   if (e.touches.length !== 1) return;
@@ -602,19 +705,33 @@ function handleTouchStart(e, name, inPool) {
   touchStartX = touch.clientX;
   touchStartY = touch.clientY;
   touchMoved = false;
+  touchCancelled = false;
+  touchInPool = inPool;
   touchSourceEl = e.currentTarget;
   draggingName = name;
   draggingFrom = inPool ? 'pool' : findTierOfDigimon(name);
 }
 
 function handleTouchMove(e) {
-  if (!touchSourceEl) return;
+  if (!touchSourceEl || touchCancelled) return;
   const touch = e.touches[0];
   const dx = touch.clientX - touchStartX;
   const dy = touch.clientY - touchStartY;
 
-  // Start drag after moving 10px
-  if (!touchMoved && Math.abs(dx) + Math.abs(dy) > 10) {
+  // In mobile pool: if moving mostly horizontal, let browser scroll instead
+  if (!touchMoved && touchInPool && window.innerWidth <= 768) {
+    if (Math.abs(dx) > Math.abs(dy) * 1.5 && Math.abs(dx) > 15) {
+      // Horizontal swipe in pool - cancel drag, let browser scroll
+      touchCancelled = true;
+      touchSourceEl = null;
+      draggingName = null;
+      draggingFrom = null;
+      return;
+    }
+  }
+
+  // Start drag after moving 10px (more vertical movement)
+  if (!touchMoved && Math.abs(dy) > 10) {
     touchMoved = true;
     touchSourceEl.classList.add('dragging');
 
@@ -663,7 +780,12 @@ function handleTouchMove(e) {
 }
 
 function handleTouchEnd(e) {
-  if (!touchSourceEl) return;
+  if (!touchSourceEl || touchCancelled) {
+    // Reset state even if cancelled
+    touchCancelled = false;
+    touchInPool = false;
+    return;
+  }
 
   if (touchMoved && draggingName) {
     // Find drop target
@@ -713,6 +835,8 @@ function handleTouchEnd(e) {
   draggingFrom = null;
   currentInsertIndex = -1;
   touchMoved = false;
+  touchInPool = false;
+  touchCancelled = false;
 }
 
 // ===== BUILD DIGIMON LIST FROM DICT =====

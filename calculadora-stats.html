@@ -1964,6 +1964,11 @@ function getRootAdults(adultName, visited = new Set()) {
   if (visited.has(adultName)) return [];
   visited.add(adultName);
 
+  // ScumonTyumon y PlatinumScumonTyumon son sides de Scumon (usan mismos Children)
+  if (adultName === "ScumonTyumon" || adultName === "PlatinumScumonTyumon") {
+    return ["Scumon"];
+  }
+
   const data = fullDigimonReqDict[adultName];
   // Si no existe o no es Adult, retornar el nombre tal cual
   if (!data || data.Nivel !== 4) return [adultName];

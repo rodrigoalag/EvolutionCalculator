@@ -207,6 +207,7 @@ a { color: #4ecdc4; }
   position: relative; display: inline-flex;
   cursor: grab; user-select: none;
   transition: transform 0.1s;
+  touch-action: none; /* Enable custom touch drag on mobile */
 }
 .digi-icon-wrap:hover { transform: scale(1.1); z-index: 10; }
 .digi-icon-wrap:active { cursor: grabbing; }
@@ -589,6 +590,131 @@ let newTierSelectedColor = PRESET_COLORS[0];
 let activeColorTarget = null; // { tierId }
 let currentInsertIndex = -1;
 
+// ===== TOUCH SUPPORT FOR MOBILE =====
+let touchDragEl = null;      // Clone element following finger
+let touchSourceEl = null;    // Original element being dragged
+let touchStartX = 0, touchStartY = 0;
+let touchMoved = false;
+
+function handleTouchStart(e, name, inPool) {
+  if (e.touches.length !== 1) return;
+  const touch = e.touches[0];
+  touchStartX = touch.clientX;
+  touchStartY = touch.clientY;
+  touchMoved = false;
+  touchSourceEl = e.currentTarget;
+  draggingName = name;
+  draggingFrom = inPool ? 'pool' : findTierOfDigimon(name);
+}
+
+function handleTouchMove(e) {
+  if (!touchSourceEl) return;
+  const touch = e.touches[0];
+  const dx = touch.clientX - touchStartX;
+  const dy = touch.clientY - touchStartY;
+
+  // Start drag after moving 10px
+  if (!touchMoved && Math.abs(dx) + Math.abs(dy) > 10) {
+    touchMoved = true;
+    touchSourceEl.classList.add('dragging');
+
+    // Create clone to follow finger
+    touchDragEl = touchSourceEl.cloneNode(true);
+    touchDragEl.style.cssText = `
+      position: fixed; z-index: 9999; pointer-events: none;
+      opacity: 0.8; transform: scale(1.1);
+    `;
+    document.body.appendChild(touchDragEl);
+  }
+
+  if (touchMoved && touchDragEl) {
+    e.preventDefault();
+    touchDragEl.style.left = (touch.clientX - 30) + 'px';
+    touchDragEl.style.top = (touch.clientY - 30) + 'px';
+
+    // Highlight drop zones
+    document.querySelectorAll('.tier-drop-zone, #pool-grid').forEach(zone => {
+      const rect = zone.getBoundingClientRect();
+      if (touch.clientX >= rect.left && touch.clientX <= rect.right &&
+          touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
+        zone.classList.add('drag-over');
+
+        // Calculate insert position for tier zones
+        if (zone.classList.contains('tier-drop-zone')) {
+          const icons = [...zone.querySelectorAll('.digi-icon-wrap:not(.dragging)')];
+          let insertIdx = icons.length;
+          for (let i = 0; i < icons.length; i++) {
+            const r = icons[i].getBoundingClientRect();
+            if (touch.clientX < r.left + r.width / 2) { insertIdx = i; break; }
+          }
+          currentInsertIndex = insertIdx;
+
+          let ph = zone.querySelector('.drag-placeholder');
+          if (!ph) { ph = document.createElement('div'); ph.className = 'drag-placeholder'; }
+          if (insertIdx < icons.length) zone.insertBefore(ph, icons[insertIdx]);
+          else zone.appendChild(ph);
+        }
+      } else {
+        zone.classList.remove('drag-over');
+        zone.querySelector('.drag-placeholder')?.remove();
+      }
+    });
+  }
+}
+
+function handleTouchEnd(e) {
+  if (!touchSourceEl) return;
+
+  if (touchMoved && draggingName) {
+    // Find drop target
+    const touch = e.changedTouches[0];
+    let dropped = false;
+
+    document.querySelectorAll('.tier-drop-zone').forEach(zone => {
+      const rect = zone.getBoundingClientRect();
+      if (touch.clientX >= rect.left && touch.clientX <= rect.right &&
+          touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
+        const tierId = zone.dataset.tierId;
+        const tier = activeTiers().find(t => t.id === tierId);
+        if (tier) {
+          const visibleNames = tier.digimons.filter(n => matchesFilter(digimonNivelMap[n] ?? 0) && n !== draggingName);
+          let actualIndex = -1;
+          if (currentInsertIndex >= 0 && currentInsertIndex < visibleNames.length) {
+            actualIndex = tier.digimons.indexOf(visibleNames[currentInsertIndex]);
+          } else if (visibleNames.length > 0) {
+            actualIndex = tier.digimons.indexOf(visibleNames[visibleNames.length - 1]) + 1;
+          } else {
+            actualIndex = tier.digimons.length;
+          }
+          moveDigimon(draggingName, tierId, actualIndex);
+          dropped = true;
+        }
+      }
+    });
+
+    if (!dropped) {
+      const grid = document.getElementById('pool-grid');
+      const rect = grid.getBoundingClientRect();
+      if (touch.clientX >= rect.left && touch.clientX <= rect.right &&
+          touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
+        moveDigimon(draggingName, 'pool');
+      }
+    }
+  }
+
+  // Cleanup
+  if (touchDragEl) { touchDragEl.remove(); touchDragEl = null; }
+  if (touchSourceEl) { touchSourceEl.classList.remove('dragging'); touchSourceEl = null; }
+  document.querySelectorAll('.tier-drop-zone, #pool-grid').forEach(zone => {
+    zone.classList.remove('drag-over');
+    zone.querySelector('.drag-placeholder')?.remove();
+  });
+  draggingName = null;
+  draggingFrom = null;
+  currentInsertIndex = -1;
+  touchMoved = false;
+}
+
 // ===== BUILD DIGIMON LIST FROM DICT =====
 /** Returns the icon image path for a Digimon name, normalizing it to lowercase alphanumeric characters. */
 function iconPath(name) {
@@ -695,6 +821,11 @@ function makeIconEl(name, inPool = false) {
     draggingName = null;
     draggingFrom = null;
   });
+
+  // Touch events for mobile
+  wrap.addEventListener('touchstart', e => handleTouchStart(e, name, inPool), { passive: true });
+  wrap.addEventListener('touchmove', handleTouchMove, { passive: false });
+  wrap.addEventListener('touchend', handleTouchEnd);
 
   return wrap;
 }

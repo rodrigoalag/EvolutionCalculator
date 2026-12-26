@@ -3477,7 +3477,14 @@ function cargarImagenConVariaciones(nombre, elementoImg, callback) {
 		});
 		sectionFrom.style.display = 'block';
 	} else if (statsDigimon.Viene && statsDigimon.Viene.length > 0) {
-		statsDigimon.Viene.forEach(evoName => {
+		// ScumonTyumon viene de Scumon (side) y Tyumon (xross), PlatinumScumonTyumon de ScumonTyumon
+		let vieneList = statsDigimon.Viene;
+		if (nombre === "ScumonTyumon") {
+			vieneList = ["Scumon", "Tyumon"];
+		} else if (nombre === "PlatinumScumonTyumon") {
+			vieneList = ["ScumonTyumon"];
+		}
+		vieneList.forEach(evoName => {
 			const evoData = dict[evoName] || {};
 			const nivel = nivelAEtapa[currentLanguage][evoData.Nivel] || '';
 			listFrom.innerHTML += `

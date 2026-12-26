@@ -2656,6 +2656,10 @@ function getEvolutions(nombre) {
 
 /** Devuelve la lista de pre-evoluciones registradas de un Digimon. */
 function getPreEvolutions(nombre) {
+  // ScumonTyumon viene de Scumon (side) y Tyumon (xross)
+  if (nombre === "ScumonTyumon") return ["Scumon", "Tyumon"];
+  if (nombre === "PlatinumScumonTyumon") return ["ScumonTyumon"];
+
   const stats = digimonstattier[nombre];
   if (!stats || !stats.Viene) return [];
   return stats.Viene.filter(e => digimonReqDict[e]);
